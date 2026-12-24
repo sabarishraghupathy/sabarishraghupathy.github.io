@@ -2,6 +2,17 @@ doctype html
 html(lang='en')
 
     head
+      // Apply the saved or system theme before the page draws
+      script.
+        (function () {
+            var theme;
+            try { theme = localStorage.getItem('theme'); } catch (e) {}
+            if (theme !== 'dark' && theme !== 'light') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+
       // Google Tag Manager
       script.
         (function (w, d, s, l, i) {
@@ -82,6 +93,8 @@ html(lang='en')
                 |  Menu
                 i.fa.fa-bars
               a.navbar-brand(href='#page-top') Sabarish Raghupathy
+              button#theme-toggle(type='button' aria-label='Switch to dark theme')
+                i.fa.fa-moon-o(aria-hidden='true')
             // Collect the nav links, forms, and other content for toggling
             #bs-example-navbar-collapse-1.collapse.navbar-collapse
               ul.nav.navbar-nav.navbar-right
@@ -112,7 +125,7 @@ html(lang='en')
                   p I&apos;m an interaction designer and design developer.
                   p
                     | My passion lies in the intersection of design, technology, and people. I have
-                    | over 14 years of technology experience, including UX design and web
+                    | over 20 years of technology experience, including UX design and web
                     | development.
         // Portfolio Grid Section
         section#portfolio
@@ -123,7 +136,7 @@ html(lang='en')
                 hr
             .row
               .col-sm-6.col-lg-4.portfolio-item
-                a.portfolio-link(type='button' data-target='#modalLibWeb' data-toggle='modal')
+                a.portfolio-link(href='#modalLibWeb' data-target='#modalLibWeb' data-toggle='modal')
                   .caption
                     .caption-content
                       i.fa.fa-search-plus.fa-3x
@@ -131,7 +144,7 @@ html(lang='en')
                 p.project-title.text-center Modernization of Library Ecosystem
                 br
               .col-sm-6.col-lg-4.portfolio-item
-                a.portfolio-link(type='button' data-target='#modalJLR' data-toggle='modal')
+                a.portfolio-link(href='#modalJLR' data-target='#modalJLR' data-toggle='modal')
                   .caption
                     .caption-content
                       i.fa.fa-search-plus.fa-3x
@@ -139,7 +152,7 @@ html(lang='en')
                 p.project-title.text-center In-Vehicle-Infotainment & Future Concepts
                 br
               .col-sm-6.col-lg-4.portfolio-item
-                a.portfolio-link(type='button' data-target='#modalDell' data-toggle='modal')
+                a.portfolio-link(href='#modalDell' data-target='#modalDell' data-toggle='modal')
                   .caption
                     .caption-content
                       i.fa.fa-search-plus.fa-3x
@@ -154,7 +167,7 @@ html(lang='en')
                 hr
             .row
               .col-sm-6.col-lg-4.portfolio-item
-                a.portfolio-link(type='button' data-target='#modalIntel' data-toggle='modal')
+                a.portfolio-link(href='#modalIntel' data-target='#modalIntel' data-toggle='modal')
                   .caption
                     .caption-content
                       i.fa.fa-search-plus.fa-3x
@@ -162,7 +175,7 @@ html(lang='en')
                 p.project-title.text-center Experience Internet of Things
                 br
               .col-sm-6.col-lg-4.portfolio-item
-                a.portfolio-link(type='button' data-target='#modalVialogues' data-toggle='modal')
+                a.portfolio-link(href='#modalVialogues' data-target='#modalVialogues' data-toggle='modal')
                   .caption
                     .caption-content
                       i.fa.fa-search-plus.fa-3x
@@ -170,7 +183,7 @@ html(lang='en')
                 p.project-title.text-center Asynchronous Video Discussion Tool
                 br
               .col-sm-6.col-lg-4.portfolio-item
-                a.portfolio-link(type='button' data-target='#modalEvolveOutlet' data-toggle='modal')
+                a.portfolio-link(href='#modalEvolveOutlet' data-target='#modalEvolveOutlet' data-toggle='modal')
                   .caption
                     .caption-content
                       i.fa.fa-search-plus.fa-3x
@@ -178,7 +191,7 @@ html(lang='en')
                 p.project-title.text-center Electrical Outlet Redesign
                 br
               .col-sm-6.col-lg-4.portfolio-item
-                a.portfolio-link(type='button' data-target='#modalEdLabWebsite' data-toggle='modal')
+                a.portfolio-link(href='#modalEdLabWebsite' data-target='#modalEdLabWebsite' data-toggle='modal')
                   .caption
                     .caption-content
                       i.fa.fa-search-plus.fa-3x
@@ -186,7 +199,7 @@ html(lang='en')
                 p.project-title.text-center EdLab Website Redesign
                 br
               .col-sm-6.col-lg-4.portfolio-item
-                a.portfolio-link(type='button' data-target='#modalMisc' data-toggle='modal')
+                a.portfolio-link(href='#modalMisc' data-target='#modalMisc' data-toggle='modal')
                   .caption
                     .caption-content
                       i.fa.fa-search-plus.fa-3x
@@ -354,11 +367,6 @@ html(lang='en')
                       span.sr-only E-Mail
                       i.fa.fa-fw.fa-envelope
                     | sabarishraghupathy at gmail dot com
-                  li
-                    .btn-social
-                      span.sr-only Phone
-                      i.fa.fa-fw.fa-phone
-                    | 832-794-3422
                 br
                 br
 
@@ -388,7 +396,7 @@ html(lang='en')
             .container
               .row
                 .col-lg-12
-                  | &copy; sabarish.net | Last Updated: 12/21
+                  | &copy; sabarish.net | Last Updated: 12/26
               .row
                 .col-lg-12
                   br
@@ -723,7 +731,7 @@ html(lang='en')
                       | system, location sensors, steering wheel, different IVI apps, and up to four mobile
                       | phones.
                     .text-center
-                      video(width='560' height='315' controls='')
+                      video(preload='none' width='560' height='315' controls='')
                         source(src='dist/assets/images/orion.mp4' type='video/mp4')
                     h4.text-center
                       | Intel demoing the IVI system

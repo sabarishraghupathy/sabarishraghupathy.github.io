@@ -8,26 +8,28 @@
 /* eslint-disable require-jsdoc */
 // Freelancer Theme JavaScript
 
-// Dark/light mode toggle
-function updateThemeIcon(theme) {
-  const icon = document.querySelector('#theme-toggle i');
-  if (!icon) return;
-  icon.className = theme === 'dark' ? 'fa fa-sun-o' : 'fa fa-moon-o';
-}
-
+// Dark/light theme toggle
 (function() {
-  // Sync icon with whatever the anti-FOUC script already set on <html>
-  const current = document.documentElement.getAttribute('data-theme') || 'light';
-  updateThemeIcon(current);
+  const root = document.documentElement;
+  const button = document.getElementById('theme-toggle');
+  if (!button) return;
 
-  document.getElementById('theme-toggle').addEventListener('click', function(e) {
-    e.preventDefault();
-    const next = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark'
-      ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
-    updateThemeIcon(next);
+  function updateButton() {
+    const dark = root.getAttribute('data-theme') === 'dark';
+    button.querySelector('i').className = dark ? 'fa fa-sun-o' : 'fa fa-moon-o';
+    button.setAttribute('aria-label',
+        dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  button.addEventListener('click', function() {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch (e) {}
+    updateButton();
   });
+  updateButton();
 })();
 
 function showModal(id) {
@@ -48,6 +50,15 @@ function showModal(id) {
 
   // Link directly to a modal
   $(window.location.hash).modal('show');
+  // Move focus into an opened modal so Escape and Tab work from the keyboard.
+  // Bootstrap's own focus step never runs because these have no .modal-dialog
+  $('.modal').on('show.bs.modal', function() {
+    const modal = this;
+    setTimeout(function() {
+      modal.focus();
+    }, 200);
+  });
+
   // Update URL when modal is opened
   $('.modal').on('show.bs.modal', function() {
     window.location.hash=$(this).attr('id');

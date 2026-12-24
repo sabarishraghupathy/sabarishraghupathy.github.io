@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
+        <!-- Apply the saved or system theme before the page draws-->
+        <script>
+            (function () {
+                var theme;
+                try {
+                    theme = localStorage.getItem('theme');
+                } catch (e) {}
+                if (theme !== 'dark' && theme !== 'light') {
+                    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', theme);
+            })();
+        </script>
         <!-- Google Tag Manager-->
         <script>
             (function (w, d, s, l, i) {
@@ -64,7 +77,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
             <div class="container">
                 <!-- Brand and toggle get grouped for better mobile display-->
                 <div class="navbar-header page-scroll">
-                    <button class="navbar-toggle" type="button" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1"><span class="sr-only">Toggle navigation</span> Menu<i class="fa fa-bars"></i></button><a class="navbar-brand" href="#page-top">Sabarish Raghupathy</a>
+                    <button class="navbar-toggle" type="button" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1"><span class="sr-only">Toggle navigation</span> Menu<i class="fa fa-bars"></i></button><a class="navbar-brand" href="#page-top">Sabarish Raghupathy</a><button id="theme-toggle" type="button" aria-label="Switch to dark theme"><i class="fa fa-moon-o" aria-hidden="true"></i></button>
                 </div>
                 <!-- Collect the nav links, forms, and other content for toggling-->
                 <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
@@ -90,7 +103,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                         <div class="intro-text">
                             <span class="welcome">Hi, welcome to my portfolio!</span><br />
                             <p>I&apos;m an interaction designer and design developer.</p>
-                            <p>My passion lies in the intersection of design, technology, and people. I have over 14 years of technology experience, including UX design and web development.</p>
+                            <p>My passion lies in the intersection of design, technology, and people. I have over 20 years of technology experience, including UX design and web development.</p>
                         </div>
                     </div>
                 </div>
@@ -107,7 +120,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                 </div>
                 <div class="row">
                     <div class="col-sm-6 col-lg-4 portfolio-item">
-                        <a class="portfolio-link" type="button" data-target="#modalLibWeb" data-toggle="modal"
+                        <a class="portfolio-link" href="#modalLibWeb" data-target="#modalLibWeb" data-toggle="modal"
                             ><div class="caption">
                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
                             </div>
@@ -117,7 +130,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                         <br />
                     </div>
                     <div class="col-sm-6 col-lg-4 portfolio-item">
-                        <a class="portfolio-link" type="button" data-target="#modalJLR" data-toggle="modal"
+                        <a class="portfolio-link" href="#modalJLR" data-target="#modalJLR" data-toggle="modal"
                             ><div class="caption">
                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
                             </div>
@@ -127,7 +140,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                         <br />
                     </div>
                     <div class="col-sm-6 col-lg-4 portfolio-item">
-                        <a class="portfolio-link" type="button" data-target="#modalDell" data-toggle="modal"
+                        <a class="portfolio-link" href="#modalDell" data-target="#modalDell" data-toggle="modal"
                             ><div class="caption">
                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
                             </div>
@@ -149,7 +162,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                 </div>
                 <div class="row">
                     <div class="col-sm-6 col-lg-4 portfolio-item">
-                        <a class="portfolio-link" type="button" data-target="#modalIntel" data-toggle="modal"
+                        <a class="portfolio-link" href="#modalIntel" data-target="#modalIntel" data-toggle="modal"
                             ><div class="caption">
                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
                             </div>
@@ -159,7 +172,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                         <br />
                     </div>
                     <div class="col-sm-6 col-lg-4 portfolio-item">
-                        <a class="portfolio-link" type="button" data-target="#modalVialogues" data-toggle="modal"
+                        <a class="portfolio-link" href="#modalVialogues" data-target="#modalVialogues" data-toggle="modal"
                             ><div class="caption">
                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
                             </div>
@@ -169,7 +182,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                         <br />
                     </div>
                     <div class="col-sm-6 col-lg-4 portfolio-item">
-                        <a class="portfolio-link" type="button" data-target="#modalEvolveOutlet" data-toggle="modal"
+                        <a class="portfolio-link" href="#modalEvolveOutlet" data-target="#modalEvolveOutlet" data-toggle="modal"
                             ><div class="caption">
                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
                             </div>
@@ -179,7 +192,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                         <br />
                     </div>
                     <div class="col-sm-6 col-lg-4 portfolio-item">
-                        <a class="portfolio-link" type="button" data-target="#modalEdLabWebsite" data-toggle="modal"
+                        <a class="portfolio-link" href="#modalEdLabWebsite" data-target="#modalEdLabWebsite" data-toggle="modal"
                             ><div class="caption">
                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
                             </div>
@@ -189,7 +202,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                         <br />
                     </div>
                     <div class="col-sm-6 col-lg-4 portfolio-item">
-                        <a class="portfolio-link" type="button" data-target="#modalMisc" data-toggle="modal"
+                        <a class="portfolio-link" href="#modalMisc" data-target="#modalMisc" data-toggle="modal"
                             ><div class="caption">
                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
                             </div>
@@ -274,10 +287,6 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                             <li>
                                 <a class="btn-social" href="mailto:sabarishraghupathy@gmail.com"><span class="sr-only">E-Mail</span><i class="fa fa-fw fa-envelope"></i></a>sabarishraghupathy at gmail dot com
                             </li>
-                            <li>
-                                <div class="btn-social"><span class="sr-only">Phone</span><i class="fa fa-fw fa-phone"></i></div>
-                                832-794-3422
-                            </li>
                         </ul>
                         <br /><br />
                     </div>
@@ -310,7 +319,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
             </div>
             <div class="footer-below">
                 <div class="container">
-                    <div class="row"><div class="col-lg-12">&copy; sabarish.net | Last Updated: 12/21</div></div>
+                    <div class="row"><div class="col-lg-12">&copy; sabarish.net | Last Updated: 12/26</div></div>
                     <div class="row">
                         <div class="col-lg-12"><br /><br />Theme adapted from&nbsp;<a href="https://startbootstrap.com/template-overviews/freelancer/">Freelancer bootstrap theme</a></div>
                     </div>
@@ -584,7 +593,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
                                 <p>Detailed wireframes and their visuals were then designed.</p>
                                 <p>Finally, we developed an interactive prototype that featured integration between the IVI system, location sensors, steering wheel, different IVI apps, and up to four mobile phones.</p>
                                 <div class="text-center">
-                                    <video width="560" height="315" controls=""><source src="dist/assets/images/orion.mp4" type="video/mp4" /></video>
+                                    <video preload="none" width="560" height="315" controls=""><source src="dist/assets/images/orion.mp4" type="video/mp4" /></video>
                                 </div>
                                 <h4 class="text-center">Intel demoing the IVI system<i class="fa fa-chevron-up"></i></h4>
                             </div>

@@ -1,0 +1,623 @@
+diff --git a/dist/css/styles.css b/dist/css/styles.css
+index 8566ee3..3855fce 100644
+--- a/dist/css/styles.css
++++ b/dist/css/styles.css
+@@ -663,4 +663,58 @@ html[data-theme=dark] #contact {
+ }
+ html[data-theme=dark] #theme-toggle i {
+   color: #f6c90e;
+-}
+\ No newline at end of file
++}
++
++html[data-theme=dark] hr {
++  border-top-color: #2d3f52;
++}
++html[data-theme=dark] .color-blue {
++  color: #6aa9f0;
++}
++html[data-theme=dark] .color-gray-darker {
++  color: #cdd6e0;
++}
++#mainNav .container {
++  position: relative;
++}
++#theme-toggle {
++  position: absolute;
++  top: 8px;
++  right: 100px;
++  width: 36px;
++  height: 36px;
++  border: 1px solid white;
++  border-radius: 50%;
++  background: transparent;
++  color: white;
++  font-size: 16px;
++}
++#theme-toggle:hover,
++#theme-toggle:focus {
++  border-color: #4990E2;
++}
++#theme-toggle:focus {
++  outline: 2px solid #4990E2;
++  outline-offset: 2px;
++}
++@media (min-width: 768px) {
++  #theme-toggle {
++    top: 50%;
++    right: 15px;
++    margin-top: -18px;
++  }
++  #mainNav .navbar-nav.navbar-right {
++    margin-right: 40px;
++  }
++}
++#portfolio .portfolio-item .portfolio-link:focus .caption {
++  opacity: 0.7;
++}
++#portfolio .portfolio-item .portfolio-link:focus {
++  outline: 3px solid #4990E2;
++  outline-offset: 3px;
++}
++#contact .btn-social {
++  border-color: transparent;
++  margin-right: 4px;
++}
+diff --git a/dist/js/scripts.js b/dist/js/scripts.js
+index 0141645..fd73da6 100755
+--- a/dist/js/scripts.js
++++ b/dist/js/scripts.js
+@@ -8,26 +8,28 @@
+ /* eslint-disable require-jsdoc */
+ // Freelancer Theme JavaScript
+ 
+-// Dark/light mode toggle
+-function updateThemeIcon(theme) {
+-  const icon = document.querySelector('#theme-toggle i');
+-  if (!icon) return;
+-  icon.className = theme === 'dark' ? 'fa fa-sun-o' : 'fa fa-moon-o';
+-}
+-
++// Dark/light theme toggle
+ (function() {
+-  // Sync icon with whatever the anti-FOUC script already set on <html>
+-  const current = document.documentElement.getAttribute('data-theme') || 'light';
+-  updateThemeIcon(current);
++  const root = document.documentElement;
++  const button = document.getElementById('theme-toggle');
++  if (!button) return;
++
++  function updateButton() {
++    const dark = root.getAttribute('data-theme') === 'dark';
++    button.querySelector('i').className = dark ? 'fa fa-sun-o' : 'fa fa-moon-o';
++    button.setAttribute('aria-label',
++        dark ? 'Switch to light theme' : 'Switch to dark theme');
++  }
+ 
+-  document.getElementById('theme-toggle').addEventListener('click', function(e) {
+-    e.preventDefault();
+-    const next = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark'
+-      ? 'light' : 'dark';
+-    document.documentElement.setAttribute('data-theme', next);
+-    localStorage.setItem('theme', next);
+-    updateThemeIcon(next);
++  button.addEventListener('click', function() {
++    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
++    root.setAttribute('data-theme', next);
++    try {
++      localStorage.setItem('theme', next);
++    } catch (e) {}
++    updateButton();
+   });
++  updateButton();
+ })();
+ 
+ function showModal(id) {
+@@ -48,6 +50,15 @@ function showModal(id) {
+ 
+   // Link directly to a modal
+   $(window.location.hash).modal('show');
++  // Move focus into an opened modal so Escape and Tab work from the keyboard.
++  // Bootstrap's own focus step never runs because these have no .modal-dialog
++  $('.modal').on('show.bs.modal', function() {
++    const modal = this;
++    setTimeout(function() {
++      modal.focus();
++    }, 200);
++  });
++
+   // Update URL when modal is opened
+   $('.modal').on('show.bs.modal', function() {
+     window.location.hash=$(this).attr('id');
+diff --git a/index.html b/index.html
+index b4e9e61..57b2145 100644
+--- a/index.html
++++ b/index.html
+@@ -1,6 +1,17 @@
+ <!DOCTYPE html>
+ <html lang="en">
+     <head>
++        <!-- Apply the saved or system theme before the page draws-->
++        <script>
++            (function () {
++                var theme;
++                try { theme = localStorage.getItem('theme'); } catch (e) {}
++                if (theme !== 'dark' && theme !== 'light') {
++                    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
++                }
++                document.documentElement.setAttribute('data-theme', theme);
++            })();
++        </script>
+         <!-- Google Tag Manager-->
+         <script>
+             (function (w, d, s, l, i) {
+@@ -65,6 +76,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                 <!-- Brand and toggle get grouped for better mobile display-->
+                 <div class="navbar-header page-scroll">
+                     <button class="navbar-toggle" type="button" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1"><span class="sr-only">Toggle navigation</span> Menu<i class="fa fa-bars"></i></button><a class="navbar-brand" href="#page-top">Sabarish Raghupathy</a>
++                    <button id="theme-toggle" type="button" aria-label="Switch to dark theme"><i class="fa fa-moon-o" aria-hidden="true"></i></button>
+                 </div>
+                 <!-- Collect the nav links, forms, and other content for toggling-->
+                 <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+@@ -90,7 +102,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                         <div class="intro-text">
+                             <span class="welcome">Hi, welcome to my portfolio!</span><br />
+                             <p>I&apos;m an interaction designer and design developer.</p>
+-                            <p>My passion lies in the intersection of design, technology, and people. I have over 14 years of technology experience, including UX design and web development.</p>
++                            <p>My passion lies in the intersection of design, technology, and people. I have over 20 years of technology experience, including UX design and web development.</p>
+                         </div>
+                     </div>
+                 </div>
+@@ -107,7 +119,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                 </div>
+                 <div class="row">
+                     <div class="col-sm-6 col-lg-4 portfolio-item">
+-                        <a class="portfolio-link" type="button" data-target="#modalLibWeb" data-toggle="modal"
++                        <a class="portfolio-link" href="#modalLibWeb" data-target="#modalLibWeb" data-toggle="modal"
+                             ><div class="caption">
+                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
+                             </div>
+@@ -117,7 +129,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                         <br />
+                     </div>
+                     <div class="col-sm-6 col-lg-4 portfolio-item">
+-                        <a class="portfolio-link" type="button" data-target="#modalJLR" data-toggle="modal"
++                        <a class="portfolio-link" href="#modalJLR" data-target="#modalJLR" data-toggle="modal"
+                             ><div class="caption">
+                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
+                             </div>
+@@ -127,7 +139,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                         <br />
+                     </div>
+                     <div class="col-sm-6 col-lg-4 portfolio-item">
+-                        <a class="portfolio-link" type="button" data-target="#modalDell" data-toggle="modal"
++                        <a class="portfolio-link" href="#modalDell" data-target="#modalDell" data-toggle="modal"
+                             ><div class="caption">
+                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
+                             </div>
+@@ -149,7 +161,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                 </div>
+                 <div class="row">
+                     <div class="col-sm-6 col-lg-4 portfolio-item">
+-                        <a class="portfolio-link" type="button" data-target="#modalIntel" data-toggle="modal"
++                        <a class="portfolio-link" href="#modalIntel" data-target="#modalIntel" data-toggle="modal"
+                             ><div class="caption">
+                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
+                             </div>
+@@ -159,7 +171,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                         <br />
+                     </div>
+                     <div class="col-sm-6 col-lg-4 portfolio-item">
+-                        <a class="portfolio-link" type="button" data-target="#modalVialogues" data-toggle="modal"
++                        <a class="portfolio-link" href="#modalVialogues" data-target="#modalVialogues" data-toggle="modal"
+                             ><div class="caption">
+                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
+                             </div>
+@@ -169,7 +181,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                         <br />
+                     </div>
+                     <div class="col-sm-6 col-lg-4 portfolio-item">
+-                        <a class="portfolio-link" type="button" data-target="#modalEvolveOutlet" data-toggle="modal"
++                        <a class="portfolio-link" href="#modalEvolveOutlet" data-target="#modalEvolveOutlet" data-toggle="modal"
+                             ><div class="caption">
+                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
+                             </div>
+@@ -179,7 +191,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                         <br />
+                     </div>
+                     <div class="col-sm-6 col-lg-4 portfolio-item">
+-                        <a class="portfolio-link" type="button" data-target="#modalEdLabWebsite" data-toggle="modal"
++                        <a class="portfolio-link" href="#modalEdLabWebsite" data-target="#modalEdLabWebsite" data-toggle="modal"
+                             ><div class="caption">
+                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
+                             </div>
+@@ -189,7 +201,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                         <br />
+                     </div>
+                     <div class="col-sm-6 col-lg-4 portfolio-item">
+-                        <a class="portfolio-link" type="button" data-target="#modalMisc" data-toggle="modal"
++                        <a class="portfolio-link" href="#modalMisc" data-target="#modalMisc" data-toggle="modal"
+                             ><div class="caption">
+                                 <div class="caption-content"><i class="fa fa-search-plus fa-3x"></i></div>
+                             </div>
+@@ -274,10 +286,6 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                             <li>
+                                 <a class="btn-social" href="mailto:sabarishraghupathy@gmail.com"><span class="sr-only">E-Mail</span><i class="fa fa-fw fa-envelope"></i></a>sabarishraghupathy at gmail dot com
+                             </li>
+-                            <li>
+-                                <div class="btn-social"><span class="sr-only">Phone</span><i class="fa fa-fw fa-phone"></i></div>
+-                                832-794-3422
+-                            </li>
+                         </ul>
+                         <br /><br />
+                     </div>
+@@ -310,7 +318,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+             </div>
+             <div class="footer-below">
+                 <div class="container">
+-                    <div class="row"><div class="col-lg-12">&copy; sabarish.net | Last Updated: 12/21</div></div>
++                    <div class="row"><div class="col-lg-12">&copy; sabarish.net | Last Updated: 12/26</div></div>
+                     <div class="row">
+                         <div class="col-lg-12"><br /><br />Theme adapted from&nbsp;<a href="https://startbootstrap.com/template-overviews/freelancer/">Freelancer bootstrap theme</a></div>
+                     </div>
+@@ -584,7 +592,7 @@ script(src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js')
+                                 <p>Detailed wireframes and their visuals were then designed.</p>
+                                 <p>Finally, we developed an interactive prototype that featured integration between the IVI system, location sensors, steering wheel, different IVI apps, and up to four mobile phones.</p>
+                                 <div class="text-center">
+-                                    <video width="560" height="315" controls=""><source src="dist/assets/images/orion.mp4" type="video/mp4" /></video>
++                                    <video preload="none" width="560" height="315" controls=""><source src="dist/assets/images/orion.mp4" type="video/mp4" /></video>
+                                 </div>
+                                 <h4 class="text-center">Intel demoing the IVI system<i class="fa fa-chevron-up"></i></h4>
+                             </div>
+diff --git a/src/js/scripts.js b/src/js/scripts.js
+index 7330f01..47ce501 100755
+--- a/src/js/scripts.js
++++ b/src/js/scripts.js
+@@ -3,6 +3,30 @@
+ /* eslint-disable require-jsdoc */
+ // Freelancer Theme JavaScript
+ 
++// Dark/light theme toggle
++(function() {
++  const root = document.documentElement;
++  const button = document.getElementById('theme-toggle');
++  if (!button) return;
++
++  function updateButton() {
++    const dark = root.getAttribute('data-theme') === 'dark';
++    button.querySelector('i').className = dark ? 'fa fa-sun-o' : 'fa fa-moon-o';
++    button.setAttribute('aria-label',
++        dark ? 'Switch to light theme' : 'Switch to dark theme');
++  }
++
++  button.addEventListener('click', function() {
++    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
++    root.setAttribute('data-theme', next);
++    try {
++      localStorage.setItem('theme', next);
++    } catch (e) {}
++    updateButton();
++  });
++  updateButton();
++})();
++
+ function showModal(id) {
+   $('.modal').modal('hide');
+   $('.loading').addClass('show');
+@@ -21,6 +45,15 @@ function showModal(id) {
+ 
+   // Link directly to a modal
+   $(window.location.hash).modal('show');
++  // Move focus into an opened modal so Escape and Tab work from the keyboard.
++  // Bootstrap's own focus step never runs because these have no .modal-dialog
++  $('.modal').on('show.bs.modal', function() {
++    const modal = this;
++    setTimeout(function() {
++      modal.focus();
++    }, 200);
++  });
++
+   // Update URL when modal is opened
+   $('.modal').on('show.bs.modal', function() {
+     window.location.hash=$(this).attr('id');
+diff --git a/src/pug/index.pug b/src/pug/index.pug
+index 541b7e2..c1d9bfd 100755
+--- a/src/pug/index.pug
++++ b/src/pug/index.pug
+@@ -2,6 +2,17 @@ doctype html
+ html(lang='en')
+ 
+     head
++      // Apply the saved or system theme before the page draws
++      script.
++        (function () {
++            var theme;
++            try { theme = localStorage.getItem('theme'); } catch (e) {}
++            if (theme !== 'dark' && theme !== 'light') {
++                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
++            }
++            document.documentElement.setAttribute('data-theme', theme);
++        })();
++
+       // Google Tag Manager
+       script.
+         (function (w, d, s, l, i) {
+@@ -82,6 +93,8 @@ html(lang='en')
+                 |  Menu
+                 i.fa.fa-bars
+               a.navbar-brand(href='#page-top') Sabarish Raghupathy
++              button#theme-toggle(type='button' aria-label='Switch to dark theme')
++                i.fa.fa-moon-o(aria-hidden='true')
+             // Collect the nav links, forms, and other content for toggling
+             #bs-example-navbar-collapse-1.collapse.navbar-collapse
+               ul.nav.navbar-nav.navbar-right
+@@ -112,7 +125,7 @@ html(lang='en')
+                   p I&apos;m an interaction designer and design developer.
+                   p
+                     | My passion lies in the intersection of design, technology, and people. I have
+-                    | over 14 years of technology experience, including UX design and web
++                    | over 20 years of technology experience, including UX design and web
+                     | development.
+         // Portfolio Grid Section
+         section#portfolio
+@@ -123,7 +136,7 @@ html(lang='en')
+                 hr
+             .row
+               .col-sm-6.col-lg-4.portfolio-item
+-                a.portfolio-link(type='button' data-target='#modalLibWeb' data-toggle='modal')
++                a.portfolio-link(href='#modalLibWeb' data-target='#modalLibWeb' data-toggle='modal')
+                   .caption
+                     .caption-content
+                       i.fa.fa-search-plus.fa-3x
+@@ -131,7 +144,7 @@ html(lang='en')
+                 p.project-title.text-center Modernization of Library Ecosystem
+                 br
+               .col-sm-6.col-lg-4.portfolio-item
+-                a.portfolio-link(type='button' data-target='#modalJLR' data-toggle='modal')
++                a.portfolio-link(href='#modalJLR' data-target='#modalJLR' data-toggle='modal')
+                   .caption
+                     .caption-content
+                       i.fa.fa-search-plus.fa-3x
+@@ -139,7 +152,7 @@ html(lang='en')
+                 p.project-title.text-center In-Vehicle-Infotainment & Future Concepts
+                 br
+               .col-sm-6.col-lg-4.portfolio-item
+-                a.portfolio-link(type='button' data-target='#modalDell' data-toggle='modal')
++                a.portfolio-link(href='#modalDell' data-target='#modalDell' data-toggle='modal')
+                   .caption
+                     .caption-content
+                       i.fa.fa-search-plus.fa-3x
+@@ -154,7 +167,7 @@ html(lang='en')
+                 hr
+             .row
+               .col-sm-6.col-lg-4.portfolio-item
+-                a.portfolio-link(type='button' data-target='#modalIntel' data-toggle='modal')
++                a.portfolio-link(href='#modalIntel' data-target='#modalIntel' data-toggle='modal')
+                   .caption
+                     .caption-content
+                       i.fa.fa-search-plus.fa-3x
+@@ -162,7 +175,7 @@ html(lang='en')
+                 p.project-title.text-center Experience Internet of Things
+                 br
+               .col-sm-6.col-lg-4.portfolio-item
+-                a.portfolio-link(type='button' data-target='#modalVialogues' data-toggle='modal')
++                a.portfolio-link(href='#modalVialogues' data-target='#modalVialogues' data-toggle='modal')
+                   .caption
+                     .caption-content
+                       i.fa.fa-search-plus.fa-3x
+@@ -170,7 +183,7 @@ html(lang='en')
+                 p.project-title.text-center Asynchronous Video Discussion Tool
+                 br
+               .col-sm-6.col-lg-4.portfolio-item
+-                a.portfolio-link(type='button' data-target='#modalEvolveOutlet' data-toggle='modal')
++                a.portfolio-link(href='#modalEvolveOutlet' data-target='#modalEvolveOutlet' data-toggle='modal')
+                   .caption
+                     .caption-content
+                       i.fa.fa-search-plus.fa-3x
+@@ -178,7 +191,7 @@ html(lang='en')
+                 p.project-title.text-center Electrical Outlet Redesign
+                 br
+               .col-sm-6.col-lg-4.portfolio-item
+-                a.portfolio-link(type='button' data-target='#modalEdLabWebsite' data-toggle='modal')
++                a.portfolio-link(href='#modalEdLabWebsite' data-target='#modalEdLabWebsite' data-toggle='modal')
+                   .caption
+                     .caption-content
+                       i.fa.fa-search-plus.fa-3x
+@@ -186,7 +199,7 @@ html(lang='en')
+                 p.project-title.text-center EdLab Website Redesign
+                 br
+               .col-sm-6.col-lg-4.portfolio-item
+-                a.portfolio-link(type='button' data-target='#modalMisc' data-toggle='modal')
++                a.portfolio-link(href='#modalMisc' data-target='#modalMisc' data-toggle='modal')
+                   .caption
+                     .caption-content
+                       i.fa.fa-search-plus.fa-3x
+@@ -354,11 +367,6 @@ html(lang='en')
+                       span.sr-only E-Mail
+                       i.fa.fa-fw.fa-envelope
+                     | sabarishraghupathy at gmail dot com
+-                  li
+-                    .btn-social
+-                      span.sr-only Phone
+-                      i.fa.fa-fw.fa-phone
+-                    | 832-794-3422
+                 br
+                 br
+ 
+@@ -388,7 +396,7 @@ html(lang='en')
+             .container
+               .row
+                 .col-lg-12
+-                  | &copy; sabarish.net | Last Updated: 12/21
++                  | &copy; sabarish.net | Last Updated: 12/26
+               .row
+                 .col-lg-12
+                   br
+@@ -723,7 +731,7 @@ html(lang='en')
+                       | system, location sensors, steering wheel, different IVI apps, and up to four mobile
+                       | phones.
+                     .text-center
+-                      video(width='560' height='315' controls='')
++                      video(preload='none' width='560' height='315' controls='')
+                         source(src='dist/assets/images/orion.mp4' type='video/mp4')
+                     h4.text-center
+                       | Intel demoing the IVI system
+diff --git a/src/scss/styles.scss b/src/scss/styles.scss
+index 0dbed30..1ce6ff0 100755
+--- a/src/scss/styles.scss
++++ b/src/scss/styles.scss
+@@ -598,3 +598,154 @@ div#maincontent {
+   min-height: 350px;
+   max-height: 450px;
+ }
++
++// Dark theme, theme toggle and keyboard focus
++html[data-theme=dark] body {
++  background-color: #141b24;
++  color: #cdd6e0;
++}
++html[data-theme=dark] header {
++  background: #1a2332;
++  color: #cdd6e0;
++}
++html[data-theme=dark] header .intro-text {
++  background: #1e2a3a;
++  box-shadow: 2px 2px 7px rgba(0, 0, 0, 0.6);
++}
++html[data-theme=dark] header p {
++  color: #cdd6e0;
++}
++html[data-theme=dark] section.success {
++  background: #1a2332;
++  color: #cdd6e0;
++}
++html[data-theme=dark] section.success p,
++html[data-theme=dark] section.success li,
++html[data-theme=dark] section.success blockquote,
++html[data-theme=dark] section.success .fwl {
++  color: #cdd6e0;
++}
++html[data-theme=dark] section.success h3 {
++  color: #cdd6e0;
++}
++html[data-theme=dark] section.success blockquote {
++  color: #7a90a4;
++  border-left-color: #2d3f52;
++}
++html[data-theme=dark] #portfolio {
++  background-color: #141b24;
++}
++html[data-theme=dark] #portfolio .project-title {
++  color: #cdd6e0;
++}
++html[data-theme=dark] .portfolio-modal .modal-content {
++  background-color: #141b24;
++  color: #cdd6e0;
++}
++html[data-theme=dark] .portfolio-modal .modal-content p,
++html[data-theme=dark] .portfolio-modal .modal-content li {
++  color: #cdd6e0;
++}
++html[data-theme=dark] .portfolio-modal .modal-content blockquote {
++  color: #7a90a4;
++  border-left-color: #2d3f52;
++}
++html[data-theme=dark] .portfolio-modal .modal-content .project-intro {
++  color: #cdd6e0;
++}
++html[data-theme=dark] .portfolio-modal .modal-content h2,
++html[data-theme=dark] .portfolio-modal .modal-content h3,
++html[data-theme=dark] .portfolio-modal .modal-content h4 {
++  color: #cdd6e0;
++}
++html[data-theme=dark] .portfolio-header {
++  background-color: #1e2a3a;
++  color: #cdd6e0;
++}
++html[data-theme=dark] .portfolio-header h2 {
++  color: #4990E2;
++}
++html[data-theme=dark] .portfolio-header li {
++  color: #cdd6e0;
++}
++html[data-theme=dark] .portfolio-slide {
++  background-color: #1a2332;
++}
++html[data-theme=dark] .container-fluid,
++html[data-theme=dark] .container-fullwidth {
++  background-color: rgba(255, 255, 255, 0.03);
++}
++html[data-theme=dark] .portfolio-modal .btn-default {
++  background-color: #243350;
++  border-color: #2d3f52;
++  color: #cdd6e0;
++}
++html[data-theme=dark] .portfolio-modal .btn-default:hover, html[data-theme=dark] .portfolio-modal .btn-default:focus {
++  background-color: #4990E2;
++  border-color: #4990E2;
++  color: white;
++}
++html[data-theme=dark] .loading {
++  background-color: #141b24;
++}
++html[data-theme=dark] #contact {
++  background-color: #141b24;
++  color: #cdd6e0;
++}
++html[data-theme=dark] #theme-toggle i {
++  color: #f6c90e;
++}
++
++html[data-theme=dark] hr {
++  border-top-color: #2d3f52;
++}
++html[data-theme=dark] .color-blue {
++  color: #6aa9f0;
++}
++html[data-theme=dark] .color-gray-darker {
++  color: #cdd6e0;
++}
++#mainNav .container {
++  position: relative;
++}
++#theme-toggle {
++  position: absolute;
++  top: 8px;
++  right: 100px;
++  width: 36px;
++  height: 36px;
++  border: 1px solid white;
++  border-radius: 50%;
++  background: transparent;
++  color: white;
++  font-size: 16px;
++}
++#theme-toggle:hover,
++#theme-toggle:focus {
++  border-color: #4990E2;
++}
++#theme-toggle:focus {
++  outline: 2px solid #4990E2;
++  outline-offset: 2px;
++}
++@media (min-width: 768px) {
++  #theme-toggle {
++    top: 50%;
++    right: 15px;
++    margin-top: -18px;
++  }
++  #mainNav .navbar-nav.navbar-right {
++    margin-right: 40px;
++  }
++}
++#portfolio .portfolio-item .portfolio-link:focus .caption {
++  opacity: 0.7;
++}
++#portfolio .portfolio-item .portfolio-link:focus {
++  outline: 3px solid #4990E2;
++  outline-offset: 3px;
++}
++#contact .btn-social {
++  border-color: transparent;
++  margin-right: 4px;
++}
